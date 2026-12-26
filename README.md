@@ -9,7 +9,34 @@
 
 No cloud LLM, no API keys, no model downloads. The whole brain is a single SQLite file on your disk.
 
-![ConsAlex Neural Studio](https://img.shields.io/badge/UI-Flask%20%2B%20HTML5%20Canvas-1b1e25?style=flat-square)
+## Quick start
+
+Requires Python 3.10 or newer.
+
+```bash
+git clone https://github.com/lukasxdeveloper/consalex.git
+cd consalex
+pip install -r requirements.txt
+python web_app.py
+```
+
+Open <http://127.0.0.1:7860>. On Windows you can also double-click `Iniciar_ConsAlex.bat`.
+
+## Quick usage example
+
+In the UI, find the **Alimentar Pasta Inteira** card, enter `sample_corpus`, click **Absorver Pasta**, and watch the golden core grow and connect filaments. Then ask a question in the chat, or click the core to inspect what it learned.
+
+The same flow through the REST API, from a second terminal:
+
+```bash
+# Train on the bundled sample corpus (4 Markdown files, 16 chunks)
+curl -X POST http://127.0.0.1:7860/api/ingest/folder -H "Content-Type: application/json" -d '{"path":"sample_corpus"}'
+
+# Ask the core a question; the reply cites its sources
+curl -X POST http://127.0.0.1:7860/api/chat -H "Content-Type: application/json" -d '{"message":"How does BM25 ranking work in SQLite FTS5?"}'
+```
+
+The legacy Tkinter desktop interface is still included as `app.py` (`python app.py`); it needs a trained `model/` built from your own `corpus/`.
 
 ## Highlights
 
@@ -45,22 +72,7 @@ Duplicate content is detected by hash and never trained twice.
 
 The **Auto-Train** button starts a background learner that fetches random Wikipedia articles (PT, EN, or PT + EN), skips stubs and disambiguation pages, stores a clean copy, and feeds each article into the core in real time. Without internet it reports offline mode and the local base keeps working.
 
-## Quick start
-
-```bash
-git clone https://github.com/lukasxdeveloper/consalex.git
-cd consalex
-pip install -r requirements.txt
-python web_app.py
-```
-
-Then open <http://127.0.0.1:7860>. On Windows you can also double-click `Iniciar_ConsAlex.bat`.
-
-Try it immediately with the bundled sample corpus: in **Feed Whole Folder**, enter `sample_corpus` and watch the golden core grow and connect filaments. Then click the core to explore what it learned.
-
-The legacy Tkinter desktop interface is still included as `app.py` (`python app.py`); it needs a trained `model/` built from your own `corpus/`.
-
-### Configuration
+## Configuration
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
