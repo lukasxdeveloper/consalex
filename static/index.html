@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ConsAlex — Neural Core Studio</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="bg-vignette"></div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-orb"></div>
+        <div>
+          <h1>ConsAlex <span class="badge-gold">NEURAL CORE</span></h1>
+          <p class="subtitle" id="statusLine">Inicializando núcleo neural...</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="autotrain-cluster">
+          <select id="autoLang" class="select-dark" title="Idioma do Auto-Treino">
+            <option value="pt">PT</option>
+            <option value="en">EN</option>
+            <option value="both">PT + EN</option>
+          </select>
+          <button id="btnAutoTrain" class="btn btn-gold-glow" title="Buscar artigos aleatórios automaticamente e alimentar o núcleo">
+            <span class="pulse-dot"></span>
+            <span id="btnAutoTrainLabel">Auto-Treino</span>
+          </button>
+        </div>
+        <button id="btnTrainNow" class="btn btn-glass" title="Otimizar pesos e recalcular filamentos sinápticos">Treinar Núcleo</button>
+        <button id="btnExport" class="btn btn-glass" title="Baixar backup JSON da base treinada">Exportar Base</button>
+      </div>
+    </header>
+
+    <!-- Main 2-Column Workspace -->
+    <main class="workspace">
+      <!-- Left/Center Workbench -->
+      <section class="workbench">
+        <nav class="tabs">
+          <button class="tab active" data-tab="chat">Chat Inteligente</button>
+          <button class="tab" data-tab="ingest">Alimentar Núcleo</button>
+          <button class="tab" data-tab="search">Busca & Entidades</button>
+          <button class="tab" data-tab="metrics">Console de Treino</button>
+        </nav>
+
+        <!-- TAB: CHAT -->
+        <div class="tab-panel active" id="tab-chat">
+          <div class="chat-feed" id="chatFeed">
+            <div class="msg bot">
+              <div class="msg-avatar">CA</div>
+              <div class="msg-body">
+                <div class="msg-content">
+                  <strong>ConsAlex Neural Core ativo.</strong><br/>
+                  Pergunte sobre qualquer tema da base treinada, alimente texto, Markdown, pastas inteiras ou imagens com OCR, ou ligue o <strong>Auto-Treino</strong> pra ver o núcleo dourado crescer ao vivo na direita.<br/>
+                  <span class="muted">Dica: clique no Núcleo 3D à direita para ampliar e explorar tudo que já foi treinado.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="quick-prompts">
+            <button class="chip" data-prompt="Status do núcleo">Status do núcleo</button>
+            <button class="chip" data-prompt="Quem foi Albert Einstein?">Quem foi Einstein?</button>
+            <button class="chip" data-prompt="O que é inteligência artificial?">O que é IA?</button>
+            <button class="chip" data-prompt="Quanto é 256 * 18 + 42?">Calcular 256*18+42</button>
+          </div>
+
+          <form class="chat-composer" id="chatForm">
+            <input type="text" id="chatInput" placeholder="Pergunte ao ConsAlex ou peça um cálculo, resumo ou busca na base..." autocomplete="off" />
+            <button type="submit" class="btn btn-gold">Enviar</button>
+          </form>
+        </div>
+
+        <!-- TAB: INGEST -->
+        <div class="tab-panel" id="tab-ingest">
+          <div class="ingest-grid">
+            <!-- Card 1: Free Text / Markdown -->
+            <div class="glass-card">
+              <h3>Texto Livre / Markdown</h3>
+              <p class="card-desc">Cole anotações, documentação, códigos ou Markdown (# títulos são segmentados automaticamente).</p>
+              <input type="text" id="txtTitle" class="input-dark" placeholder="Título (ex: Arquitetura do Meu Jogo)" />
+              <div class="row-2">
+                <input type="text" id="txtTags" class="input-dark" placeholder="Tags (ex: dev, notas, ia)" />
+                <select id="txtType" class="select-dark">
+                  <option value="texto">Texto</option>
+                  <option value="markdown">Markdown</option>
+                </select>
+              </div>
+              <textarea id="txtBody" class="textarea-dark" rows="6" placeholder="Cole seu texto ou Markdown aqui..."></textarea>
+              <button id="btnIngestText" class="btn btn-gold full">Alimentar & Treinar Agora</button>
+            </div>
+
+            <!-- Card 2: Drag & Drop Files + Images (OCR) -->
+            <div class="glass-card">
+              <h3>Arquivos, Markdown & Imagens (OCR)</h3>
+              <p class="card-desc">Arraste arquivos <code>.md</code>, <code>.txt</code>, código (<code>.py/.cpp/.js</code>) ou imagens (<code>.png/.jpg/.webp</code> — OCR offline nativo do Windows 11 + cores).</p>
+              <div class="dropzone" id="dropzone">
+                <div class="dropzone-icon">+</div>
+                <div class="dropzone-text">Arraste arquivos ou imagens aqui<br/><span class="muted">ou clique para selecionar</span></div>
+                <input type="file" id="fileInput" multiple hidden accept=".txt,.md,.markdown,.json,.csv,.html,.py,.cpp,.c,.h,.hpp,.js,.ts,.css,.java,.cs,.sql,.bat,.ps1,.png,.jpg,.jpeg,.webp,.bmp" />
+              </div>
+              <input type="text" id="fileCaption" class="input-dark" placeholder="Legenda / contexto opcional (útil para imagens)" />
+              <input type="text" id="fileTags" class="input-dark" placeholder="Tags opcionais" />
+              <div id="uploadFeedback" class="feedback-box"></div>
+            </div>
+
+            <!-- Card 3: Whole Folder -->
+            <div class="glass-card span-2">
+              <h3>Alimentar Pasta Inteira (Recursivo)</h3>
+              <p class="card-desc">Ingere automaticamente arquivos de texto, Markdown, código e imagens de uma pasta local (pula <code>.git</code>, <code>node_modules</code>, <code>build</code> e binários).</p>
+              <div class="folder-row">
+                <input type="text" id="folderPath" class="input-dark" placeholder="Ex: ./sample_corpus  or  ~/Documents/notes" />
+                <input type="text" id="folderTags" class="input-dark small" placeholder="Tags" />
+                <button id="btnIngestFolder" class="btn btn-gold">Absorver Pasta</button>
+              </div>
+              <div id="folderFeedback" class="feedback-box"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: SEARCH & ENTITIES -->
+        <div class="tab-panel" id="tab-search">
+          <div class="search-bar-row">
+            <input type="text" id="knowledgeSearchInput" class="input-dark" placeholder="Buscar em todos os blocos, fatos, OCR de imagens e entidades..." />
+            <button id="btnKnowledgeSearch" class="btn btn-gold">Buscar</button>
+          </div>
+          <div class="split-2">
+            <div class="glass-card scroll-card">
+              <h3>Resultados na Base (FTS5 + BM25)</h3>
+              <div id="searchResults" class="list-stack">
+                <p class="muted">Digite um termo para pesquisar diretamente na memória indexada do núcleo.</p>
+              </div>
+            </div>
+            <div class="glass-card scroll-card">
+              <h3>Mapa de Entidades & Conceitos</h3>
+              <div id="entityList" class="list-stack">
+                <p class="muted">Carregando entidades...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: METRICS / TRAINING CONSOLE -->
+        <div class="tab-panel" id="tab-metrics">
+          <div class="metrics-grid" id="metricsCards"></div>
+          <div class="glass-card scroll-card mt-12">
+            <div class="card-header-row">
+              <h3>Histórico de Treinamento & Filamentos</h3>
+              <button id="btnStepAutoOnce" class="btn btn-glass btn-sm">+1 Artigo Aleatório Agora</button>
+            </div>
+            <div id="trainingRunsList" class="list-stack"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right-Side 3D J.A.R.V.I.S. Golden Neural Core -->
+      <aside class="core-panel">
+        <div class="core-header">
+          <div>
+            <span class="core-tag">NÚCLEO SINÁPTICO 3D</span>
+            <h2 id="coreEnergyTitle">Energia: --%</h2>
+          </div>
+          <button id="btnExpandCore" class="btn btn-gold-outline btn-sm">Ampliar Núcleo</button>
+        </div>
+
+        <div class="core-stage" id="coreStage" title="Clique para ampliar e inspecionar tudo que o ConsAlex treinou">
+          <canvas id="coreCanvas"></canvas>
+          <div class="core-overlay-hint">Clique no núcleo para ampliar &amp; inspecionar tudo</div>
+          <div class="core-tooltip" id="coreTooltip"></div>
+        </div>
+
+        <div class="core-stats-strip">
+          <div class="mini-stat">
+            <span class="mini-val" id="statNodes">0</span>
+            <span class="mini-lbl">Fontes</span>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-val" id="statChunks">0</span>
+            <span class="mini-lbl">Blocos</span>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-val" id="statEdges">0</span>
+            <span class="mini-lbl">Filamentos</span>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-val" id="statEntities">0</span>
+            <span class="mini-lbl">Entidades</span>
+          </div>
+        </div>
+
+        <div class="core-live-feed">
+          <div class="feed-title">Pulso de Aprendizado ao Vivo</div>
+          <div id="liveFeedList" class="live-feed-items">
+            <div class="feed-item muted">Aguardando pulsos de treinamento...</div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- FULL-SCREEN EXPANDED CORE INSPECTOR MODAL -->
+  <div class="inspector-modal hidden" id="inspectorModal">
+    <div class="inspector-shell">
+      <header class="inspector-header">
+        <div class="brand">
+          <div class="brand-orb"></div>
+          <div>
+            <h2>Explorador Holográfico do Núcleo</h2>
+            <p class="subtitle">Arraste para girar em 360° • Scroll para zoom • Clique em qualquer nó para ver tudo que foi treinado</p>
+          </div>
+        </div>
+        <div class="inspector-actions">
+          <input type="text" id="inspectorSearch" class="input-dark small" placeholder="Filtrar nós treinados..." />
+          <select id="inspectorTypeFilter" class="select-dark">
+            <option value="all">Todos os Tipos</option>
+            <option value="texto">Texto</option>
+            <option value="markdown">Markdown</option>
+            <option value="pasta">Pasta</option>
+            <option value="imagem">Imagem (OCR)</option>
+            <option value="auto_treino">Auto-Treino</option>
+            <option value="corpus">Corpus</option>
+          </select>
+          <button id="btnCloseInspector" class="btn btn-gold">Fechar (Esc)</button>
+        </div>
+      </header>
+
+      <div class="inspector-body">
+        <!-- Left List of ALL Trained Items -->
+        <aside class="inspector-list-col">
+          <div class="inspector-col-title">
+            <span>Base Treinada</span>
+            <span class="muted" id="inspectorCount">0 itens</span>
+          </div>
+          <div id="inspectorNodesList" class="inspector-nodes-list"></div>
+        </aside>
+
+        <!-- Center Interactive 3D Sphere -->
+        <div class="inspector-canvas-col">
+          <canvas id="inspectorCanvas"></canvas>
+          <div class="core-tooltip" id="inspectorTooltip"></div>
+          <div class="inspector-legend">
+            <span><i class="dot dot-gold"></i>Auto-Treino</span>
+            <span><i class="dot dot-bright"></i>Texto/MD</span>
+            <span><i class="dot dot-cyan"></i>Imagem/OCR</span>
+            <span><i class="dot dot-amber"></i>Pasta</span>
+            <span><i class="dot dot-dim"></i>Corpus</span>
+          </div>
+        </div>
+
+        <!-- Right Node Detail Drawer -->
+        <aside class="inspector-detail-col" id="inspectorDetail">
+          <div class="detail-empty">
+            <div class="brand-orb large"></div>
+            <h3>Selecione um Nó no Núcleo</h3>
+            <p class="muted">Clique em qualquer ponto luminoso da esfera 3D ou na lista à esquerda para ver os blocos aprendidos, fatos extraídos, palavras-chave, filamentos conectados e imagens OCR.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/core3d.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "consalex-neural-studio"
+version = "2.0.0"
+description = "100% offline local AI studio with a 3D golden neural core, SQLite FTS5/BM25 hybrid brain, multi-format ingestion, and Wikipedia Auto-Train."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "LukasX" }]
+requires-python = ">=3.10"
+keywords = ["local-ai", "offline-ai", "rag", "sqlite", "fts5", "bm25", "flask", "ocr"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Operating System :: OS Independent",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+  "flask>=3.0",
+  "pillow>=10.0",
+  "requests>=2.31",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+dnd = ["tkinterdnd2>=0.3"]
+
+[project.urls]
+Homepage = "https://lukasxgames.vercel.app"
+Repository = "https://github.com/lukasxdeveloper/consalex"
+
+[tool.setuptools]
+packages = ["consalex"]
+
+[tool.setuptools.package-data]
+consalex = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
