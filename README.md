@@ -9,6 +9,8 @@
 
 No cloud LLM, no API keys, no model downloads. The whole brain is a single SQLite file on your disk.
 
+![ConsAlex Neural Studio: chat answering questions with cited sample_corpus sources on the left, and the live 3D golden neural core with node, chunk, filament and entity stats on the right](docs/assets/consalex-studio.png)
+
 ## Quick start
 
 Requires Python 3.10 or newer.
